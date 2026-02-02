@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Persamaan Kuadrat</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax for Math Formatting -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <!-- HTML2PDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563EB', // Blue 600
+                        secondary: '#1E40AF', // Blue 800
+                        background: '#EFF6FF', // Blue 50
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .option-card:hover { transform: translateY(-2px); }
+        
+        /* PDF specific tweaks */
+        .pdf-mode {
+            padding: 15px !important;
+            box-shadow: none !important;
+            width: 700px !important;
+        }
+        .pdf-no-print {
+            display: none !important;
+        }
+        .discussion-card {
+            border-left: 4px solid #2563EB;
+        }
+    </style>
+</head>
+<body class="bg-background text-gray-800 min-h-screen flex flex-col items-center justify-start p-4 py-10">
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="bg-white p-8 rounded-2xl shadow-xl max-w-lg w-full text-center transition-all duration-300 my-auto">
+        <div class="mb-6 text-primary text-6xl">
+            <i class="fa-solid fa-square-root-variable"></i>
+        </div>
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Kuis Persamaan Kuadrat</h1>
+        <p class="text-gray-500 mb-6 text-sm">Uji pemahamanmu tentang dasar, metode penyelesaian, diskriminan, dan soal HOTS.</p>
+        
+        <div class="bg-blue-50 p-4 rounded-lg text-left mb-6 text-sm text-blue-800 border border-blue-100">
+            <h3 class="font-bold mb-2"><i class="fa-solid fa-circle-info mr-2"></i>Materi Kuis:</h3>
+            <ul class="list-disc list-inside space-y-1 opacity-90">
+                <li>Dasar-Dasar & Bentuk Umum</li>
+                <li>Faktorisasi & Rumus ABC</li>
+                <li>Analisis Diskriminan</li>
+                <li>Soal Cerita & HOTS</li>
+            </ul>
+        </div>
+
+        <button onclick="startQuiz()" class="w-full bg-primary hover:bg-secondary text-white font-bold py-3 px-6 rounded-xl transition duration-300 shadow-lg flex items-center justify-center gap-2">
+            Mulai Kuis <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="hidden bg-white rounded-2xl shadow-xl max-w-2xl w-full overflow-hidden relative my-auto">
+        <div class="w-full bg-gray-200 h-2">
+            <div id="progress-bar" class="bg-primary h-2 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <div class="p-6 md:p-8">
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-xs font-bold text-blue-500 tracking-widest uppercase" id="question-category">Kategori</span>
+                <span class="text-xs font-semibold text-gray-400">Soal <span id="current-question-num">1</span>/10</span>
+            </div>
+
+            <div class="mb-8 min-h-[100px] flex items-center">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-800 leading-relaxed" id="question-text"></h2>
+            </div>
+
+            <div id="options-container" class="grid gap-3"></div>
+        </div>
+
+        <div class="bg-gray-50 p-4 border-t border-gray-100 flex justify-between items-center">
+            <div class="text-xs text-gray-500 italic">Pilih satu jawaban terbaik.</div>
+            <button id="next-btn" onclick="nextQuestion()" disabled class="bg-gray-300 text-gray-500 cursor-not-allowed font-bold py-2 px-6 rounded-lg transition duration-300">
+                Lanjut
+            </button>
+        </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="hidden w-full max-w-3xl">
+        <div id="report-card" class="bg-white rounded-2xl shadow-xl p-8 mb-6">
+            <!-- Header Report -->
+            <div class="border-b-2 border-blue-100 pb-6 mb-6 flex justify-between items-end">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">Laporan Hasil Belajar</h1>
+                    <p class="text-gray-500 text-sm">Topik: Persamaan Kuadrat</p>
+                    <p class="text-xs text-gray-400 mt-1" id="date-display"></p>
+                </div>
+                <div class="text-right">
+                    <div class="text-4xl font-bold text-primary" id="final-score">0</div>
+                    <div class="text-[10px] text-gray-500 uppercase tracking-wide font-semibold">Nilai Akhir</div>
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-green-50 p-3 rounded-xl border border-green-100 flex items-center gap-3">
+                    <div class="bg-green-100 p-2 rounded-full text-green-600 text-sm w-8 h-8 flex items-center justify-center"><i class="fa-solid fa-check"></i></div>
+                    <div>
+                        <div class="text-xl font-bold text-green-700" id="correct-count">0</div>
+                        <div class="text-[10px] text-green-600 font-semibold uppercase">Benar</div>
+                    </div>
+                </div>
+                <div class="bg-red-50 p-3 rounded-xl border border-red-100 flex items-center gap-3">
+                    <div class="bg-red-100 p-2 rounded-full text-red-600 text-sm w-8 h-8 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></div>
+                    <div>
+                        <div class="text-xl font-bold text-red-700" id="wrong-count">0</div>
+                        <div class="text-[10px] text-red-600 font-semibold uppercase">Salah</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Analysis -->
+            <h3 class="text-md font-bold text-gray-800 mb-4 border-l-4 border-primary pl-3">Analisis Kemampuan</h3>
+            <div class="space-y-4 mb-6" id="analysis-container"></div>
+
+            <!-- Teacher Comment -->
+            <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-4">
+                <h4 class="text-sm font-bold text-yellow-800 mb-1"><i class="fa-solid fa-comment-dots mr-2"></i>Catatan Guru:</h4>
+                <p class="text-sm text-gray-700 italic" id="teacher-comment">Loading...</p>
+            </div>
+            
+            <!-- Detail Jawaban Ringkas -->
+            <div id="detail-section" class="mt-6 border-t pt-6">
+                 <h3 class="text-md font-bold text-gray-800 mb-3 border-l-4 border-primary pl-3">Ringkasan Jawaban</h3>
+                 <div id="answer-details" class="grid grid-cols-2 md:grid-cols-5 gap-2 text-[11px]"></div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap gap-4 justify-center">
+            <button onclick="toggleDiscussion()" class="bg-white hover:bg-blue-50 text-primary border-2 border-primary font-bold py-3 px-6 rounded-xl shadow transition duration-300 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-book-open"></i> Lihat Pembahasan
+            </button>
+            <button onclick="generatePDF()" class="bg-primary hover:bg-secondary text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-300 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-file-pdf"></i> Download PDF
+            </button>
+            <button onclick="location.reload()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-xl transition duration-300 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-rotate-right"></i> Ulangi
+            </button>
+        </div>
+
+        <!-- DISCUSSION SECTION (Initially Hidden) -->
+        <div id="discussion-section" class="hidden mt-10 space-y-6">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Pembahasan Soal</h2>
+                <p class="text-gray-500">Pelajari langkah-langkah pengerjaan untuk setiap soal.</p>
+            </div>
+            <div id="discussion-container" class="space-y-4"></div>
+        </div>
+
+        <div class="h-20"></div>
+    </div>
+
+    <script>
+        const questions = [
+            { 
+                id: 1, 
+                category: "Dasar-Dasar", 
+                question: "Bentuk umum persamaan kuadrat adalah \\(ax^2 + bx + c = 0\\). Tentukan nilai \\(a\\), \\(b\\), dan \\(c\\) dari persamaan \\(2x^2 - 5x + 3 = 0\\).", 
+                options: ["a=2, b=5, c=3", "a=2, b=-5, c=3", "a=2, b=-5, c=-3", "a=-2, b=5, c=3"], 
+                correct: 1,
+                explanation: "Sesuai bentuk umum \\(ax^2 + bx + c = 0\\), maka pada persamaan \\(2x^2 - 5x + 3 = 0\\): <br> Koefisien \\(x^2\\) adalah \\(a = 2\\). <br> Koefisien \\(x\\) adalah \\(b = -5\\). <br> Konstanta adalah \\(c = 3\\)."
+            },
+            { 
+                id: 2, 
+                category: "Dasar-Dasar", 
+                question: "Manakah di bawah ini yang MERUPAKAN persamaan kuadrat?", 
+                options: ["\\(x^3 + 2x - 1 = 0\\)", "\\(2x + 5 = 9\\)", "\\(x^2 - 9 = 0\\)", "\\( \\frac{1}{x} + x = 2 \\)"], 
+                correct: 2,
+                explanation: "Persamaan kuadrat harus memiliki pangkat tertinggi variabel tepat dua. <br> A (Pangkat 3), B (Pangkat 1), D (Bukan polinomial). Maka jawabannya adalah C: \\(x^2 - 9 = 0\\)."
+            },
+            { 
+                id: 3, 
+                category: "Metode Akar", 
+                question: "Tentukan akar-akar persamaan kuadrat \\(x^2 - 3x - 10 = 0\\) dengan cara memfaktorkan.", 
+                options: ["5 dan -2", "-5 dan 2", "5 dan 2", "-5 dan -2"], 
+                correct: 0,
+                explanation: "Cari dua angka yang jika dikali hasil -10 dan jika dijumlah hasil -3. Angka tersebut adalah -5 dan 2. <br> \\((x - 5)(x + 2) = 0\\) <br> \\(x = 5\\) atau \\(x = -2\\)."
+            },
+            { 
+                id: 4, 
+                category: "Metode Akar", 
+                question: "Jika menggunakan metode melengkapi kuadrat sempurna, persamaan \\(x^2 + 6x = 7\\) dapat diubah menjadi bentuk...", 
+                options: ["\\((x+3)^2 = 16\\)", "\\((x+3)^2 = 10\\)", "\\((x-3)^2 = 16\\)", "\\((x+6)^2 = 43\\)"], 
+                correct: 0,
+                explanation: "Tambahkan kedua ruas dengan \\((b/2)^2 = (6/2)^2 = 9\\). <br> \\(x^2 + 6x + 9 = 7 + 9\\) <br> \\((x + 3)^2 = 16\\)."
+            },
+            { 
+                id: 5, 
+                category: "Metode Akar", 
+                question: "Rumus ABC untuk mencari akar persamaan kuadrat \\(ax^2 + bx + c = 0\\) adalah...", 
+                options: ["\\(x_{1,2} = \\frac{-b \\pm \\sqrt{b^2 + 4ac}}{2a}\\)", "\\(x_{1,2} = \\frac{b \\pm \\sqrt{b^2 - 4ac}}{2a}\\)", "\\(x_{1,2} = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}\\)", "\\(x_{1,2} = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{a}\\)"], 
+                correct: 2,
+                explanation: "Rumus baku kuadratik (ABC) adalah \\(x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}\\). Tanda negatif pada \\(b\\) dan pengurangan pada diskriminan adalah kunci utama."
+            },
+            { 
+                id: 6, 
+                category: "Diskriminan", 
+                question: "Hitung nilai Diskriminan (\\(D\\)) dari persamaan \\(x^2 + 4x + 4 = 0\\).", 
+                options: ["D = 0", "D = 4", "D = 16", "D = -4"], 
+                correct: 0,
+                explanation: "\\(D = b^2 - 4ac\\) <br> \\(D = 4^2 - 4(1)(4) = 16 - 16 = 0\\). Karena \\(D=0\\), akar-akarnya kembar."
+            },
+            { 
+                id: 7, 
+                category: "Diskriminan", 
+                question: "Jika nilai Diskriminan \\(D > 0\\), maka jenis akar persamaan kuadrat tersebut adalah...", 
+                options: ["Imajiner / Tidak Real", "Real dan Kembar", "Real dan Berbeda", "Tidak memiliki penyelesaian"], 
+                correct: 2,
+                explanation: "Aturan Diskriminan: <br> \\(D > 0\\): Dua akar real berbeda. <br> \\(D = 0\\): Akar kembar. <br> \\(D < 0\\): Akar imajiner."
+            },
+            { 
+                id: 8, 
+                category: "Metode Akar", 
+                question: "Jika \\(x_1\\) dan \\(x_2\\) adalah akar-akar dari \\(2x^2 + 8x - 10 = 0\\), berapakah nilai \\(x_1 + x_2\\)?", 
+                options: ["-4", "4", "-5", "5"], 
+                correct: 0,
+                explanation: "Gunakan rumus jumlah akar \\(x_1 + x_2 = -b/a\\). <br> \\(x_1 + x_2 = -8 / 2 = -4\\)."
+            },
+            { 
+                id: 9, 
+                category: "HOTS (Analisis)", 
+                question: "Sebuah persegi panjang memiliki panjang \\((x+4)\\) cm dan lebar \\((x-2)\\) cm. Jika luasnya 16 cm², berapakah keliling persegi panjang tersebut?", 
+                options: ["20 cm", "24 cm", "18 cm", "30 cm"], 
+                correct: 0,
+                explanation: "Luas = \\(p \\cdot l\\) <br> \\((x+4)(x-2) = 16 \\rightarrow x^2 + 2x - 8 = 16 \\rightarrow x^2 + 2x - 24 = 0\\). <br> Difaktorkan: \\((x+6)(x-4) = 0\\). Ambil \\(x=4\\). <br> Panjang = 8, Lebar = 2. Keliling = \\(2(8+2) = 20\\) cm."
+            },
+            { 
+                id: 10, 
+                category: "HOTS (Penerapan)", 
+                question: "Tinggi sebuah bola yang dilempar ke atas dinyatakan dengan rumus \\(h(t) = 20t - 5t^2\\) meter. Berapa waktu (t) yang dibutuhkan bola untuk mencapai tinggi maksimum?", 
+                options: ["1 detik", "2 detik", "3 detik", "4 detik"], 
+                correct: 1,
+                explanation: "Waktu puncak tercapai pada sumbu simetri \\(t = -b/2a\\). <br> \\(t = -20 / 2(-5) = -20 / -10 = 2\\) detik."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let score = 0;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const categoryLabel = document.getElementById('question-category');
+        const progressBar = document.getElementById('progress-bar');
+        const nextBtn = document.getElementById('next-btn');
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            renderQuestion();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date-display').innerText = new Date().toLocaleDateString('id-ID', options);
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            categoryLabel.innerText = q.category;
+            document.getElementById('current-question-num').innerText = currentQuestionIndex + 1;
+            progressBar.style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+            questionText.innerHTML = q.question;
+            optionsContainer.innerHTML = '';
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = `option-card w-full text-left p-4 rounded-xl border-2 border-gray-100 hover:border-blue-300 hover:bg-blue-50 transition-all duration-200 text-gray-700 font-medium flex items-center gap-3`;
+                btn.onclick = () => selectOption(index, btn);
+                btn.innerHTML = `<div class="w-8 h-8 rounded-full bg-blue-100 text-primary flex items-center justify-center font-bold text-sm shrink-0">${String.fromCharCode(65 + index)}</div><span>${opt}</span>`;
+                optionsContainer.appendChild(btn);
+            });
+            nextBtn.disabled = true;
+            nextBtn.classList.add('bg-gray-300', 'cursor-not-allowed');
+            nextBtn.innerText = currentQuestionIndex === questions.length - 1 ? 'Selesai' : 'Lanjut';
+            if(window.MathJax) MathJax.typesetPromise();
+        }
+
+        function selectOption(selectedIndex, btnElement) {
+            Array.from(optionsContainer.children).forEach(btn => btn.classList.remove('border-primary', 'bg-blue-100'));
+            btnElement.classList.add('border-primary', 'bg-blue-100');
+            userAnswers[currentQuestionIndex] = selectedIndex;
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('bg-gray-300', 'cursor-not-allowed');
+            nextBtn.classList.add('bg-primary', 'text-white', 'hover:bg-secondary');
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                calculateResults();
+                quizScreen.classList.add('hidden');
+                resultScreen.classList.remove('hidden');
+            }
+        }
+
+        function calculateResults() {
+            let correctCount = 0;
+            let categories = {};
+            questions.forEach((q, index) => {
+                if (!categories[q.category]) categories[q.category] = { total: 0, correct: 0 };
+                categories[q.category].total++;
+                if (userAnswers[index] === q.correct) {
+                    correctCount++;
+                    categories[q.category].correct++;
+                }
+            });
+            score = correctCount * 10;
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('correct-count').innerText = correctCount;
+            document.getElementById('wrong-count').innerText = questions.length - correctCount;
+
+            const analysisContainer = document.getElementById('analysis-container');
+            analysisContainer.innerHTML = '';
+            for (const [catName, data] of Object.entries(categories)) {
+                const percentage = Math.round((data.correct / data.total) * 100);
+                let colorClass = percentage >= 80 ? 'bg-green-500' : (percentage >= 50 ? 'bg-yellow-500' : 'bg-red-500');
+                analysisContainer.innerHTML += `
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-tighter">${catName}</span>
+                            <span class="text-xs font-bold text-gray-700">${percentage}%</span>
+                        </div>
+                        <div class="w-full bg-gray-100 rounded-full h-2"><div class="${colorClass} h-2 rounded-full transition-all duration-1000" style="width: ${percentage}%"></div></div>
+                    </div>`;
+            }
+
+            const commentBox = document.getElementById('teacher-comment');
+            commentBox.innerText = score >= 90 ? "Luar Biasa! Pemahamanmu sangat mendalam. Pertahankan!" : (score >= 70 ? "Bagus! Kamu sudah memahami konsep dasar dengan baik." : (score >= 40 ? "Cukup. Perbanyak latihan soal agar lebih mahir." : "Perlu Belajar Lebih Giat. Jangan ragu untuk bertanya."));
+
+            const detailsBox = document.getElementById('answer-details');
+            detailsBox.innerHTML = '';
+            questions.forEach((q, i) => {
+                const isCorrect = userAnswers[i] === q.correct;
+                detailsBox.innerHTML += `
+                    <div class="flex items-center gap-2 p-2 bg-gray-50 rounded border ${isCorrect ? 'border-green-100' : 'border-red-100'}">
+                        <div class="${isCorrect ? 'text-green-600' : 'text-red-600'} font-bold">${isCorrect ? '✓' : '✗'}</div>
+                        <div class="text-gray-600">S${i+1}: ${isCorrect ? 'Benar' : 'Salah'}</div>
+                    </div>`;
+            });
+
+            // Prepare Discussion
+            const discussionContainer = document.getElementById('discussion-container');
+            discussionContainer.innerHTML = '';
+            questions.forEach((q, i) => {
+                const isCorrect = userAnswers[i] === q.correct;
+                discussionContainer.innerHTML += `
+                    <div class="discussion-card bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex justify-between items-start mb-2">
+                             <span class="px-2 py-1 bg-blue-50 text-blue-600 rounded text-[10px] font-bold uppercase">${q.category}</span>
+                             <span class="${isCorrect ? 'text-green-600' : 'text-red-600'} text-xs font-bold">${isCorrect ? 'Jawaban Kamu Benar' : 'Jawaban Kamu Salah'}</span>
+                        </div>
+                        <h4 class="font-bold text-gray-800 mb-3 text-sm">Soal No. ${i+1}</h4>
+                        <div class="text-gray-700 text-sm mb-4 bg-gray-50 p-3 rounded-lg">${q.question}</div>
+                        <div class="text-xs text-gray-600 leading-relaxed border-t pt-3">
+                            <strong class="text-primary block mb-1">Pembahasan:</strong>
+                            ${q.explanation}
+                        </div>
+                        <div class="mt-3 text-xs font-bold text-green-700">Jawaban Benar: ${q.options[q.correct]}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function toggleDiscussion() {
+            const section = document.getElementById('discussion-section');
+            section.classList.toggle('hidden');
+            if (!section.classList.contains('hidden')) {
+                section.scrollIntoView({ behavior: 'smooth' });
+                if(window.MathJax) MathJax.typesetPromise();
+            }
+        }
+
+        function generatePDF() {
+            const element = document.getElementById('report-card');
+            element.classList.add('pdf-mode');
+            
+            const opt = {
+                margin:       5,
+                filename:     'Hasil_Analisis_Siswa.pdf',
+                image:        { type: 'jpeg', quality: 1 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                element.classList.remove('pdf-mode');
+            });
+        }
+    </script>
+</body>
+</html>

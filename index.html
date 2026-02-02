@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modul Pintar: Persamaan Kuadrat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af', // Blue 800
+                        secondary: '#3b82f6', // Blue 500
+                        accent: '#eff6ff', // Blue 50
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Georgia', 'serif'], // Added for variables like x, y
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        /* CSS Khusus Rumus Matematika */
+        .math-container {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .math-fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 0.3rem;
+        }
+        .math-fraction > span {
+            padding: 0 0.2rem;
+        }
+        .math-fraction span.numerator {
+            border-bottom: 1px solid currentColor;
+            width: 100%;
+            text-align: center;
+            padding-bottom: 2px;
+            margin-bottom: 2px;
+        }
+        .math-fraction span.denominator {
+            width: 100%;
+            text-align: center;
+        }
+        .math-sqrt {
+            white-space: nowrap;
+        }
+        .variable {
+            font-style: italic;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        
+        /* Navbar Active State */
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #1e40af;
+            transition: width 0.3s;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans leading-relaxed">
+
+    <!-- Navbar Rapih -->
+    <nav class="fixed w-full bg-white/80 backdrop-blur-md shadow-sm z-50 top-0 transition-all duration-300">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-3">
+                    <div class="w-9 h-9 bg-gradient-to-br from-blue-700 to-blue-500 rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-md">
+                        &Sigma;
+                    </div>
+                    <span class="font-bold text-lg md:text-xl text-slate-800 tracking-tight">Modul<span class="text-primary">Matematika</span></span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#materi" class="nav-link text-sm font-medium text-slate-600 hover:text-primary transition">Materi</a>
+                    <a href="#akar" class="nav-link text-sm font-medium text-slate-600 hover:text-primary transition">Mencari Akar</a>
+                    <a href="#grafik" class="nav-link text-sm font-medium text-slate-600 hover:text-primary transition">Diskriminan</a>
+                    <a href="quiz.html" class="px-5 py-2 bg-primary text-white rounded-full text-sm font-semibold hover:bg-blue-800 hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200">Quiz</a>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="p-2 rounded-md text-slate-500 hover:text-primary hover:bg-blue-50 focus:outline-none transition">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white/95 backdrop-blur-xl border-t border-gray-100 absolute w-full shadow-lg">
+            <div class="px-4 py-3 space-y-2">
+                <a href="#materi" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-blue-50 hover:text-primary transition">Materi Dasar</a>
+                <a href="#akar" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-blue-50 hover:text-primary transition">Mencari Akar</a>
+                <a href="#grafik" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-blue-50 hover:text-primary transition">Grafik</a>
+                <a href="#latihan" class="block px-3 py-2 rounded-lg text-base font-medium text-white bg-primary text-center mt-4">Latihan Soal</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-20">
+
+        <!-- Hero Section -->
+        <section id="materi" class="text-center space-y-6 animate-fade-in-up">
+            <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 tracking-tight">
+                Persamaan <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-400">Kuadrat</span>
+            </h1>
+            <p class="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+                Pahami konsep dasar, cara mencari akar, hingga analisis grafik dengan langkah yang mudah dimengerti.
+            </p>
+            
+            <!-- Card Bentuk Umum -->
+            <div class="bg-white rounded-2xl shadow-xl shadow-blue-900/5 border border-slate-100 overflow-hidden mt-10 text-left hover:shadow-2xl transition-shadow duration-300">
+                <div class="bg-gradient-to-r from-blue-50 to-white px-8 py-5 border-b border-blue-50 flex items-center">
+                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 mr-4 font-bold font-serif">ƒ</div>
+                    <h2 class="text-xl font-bold text-slate-800">Bentuk Umum</h2>
+                </div>
+                <div class="p-8 space-y-6">
+                    <p class="text-slate-600">Bentuk standar persamaan kuadrat adalah:</p>
+                    <div class="bg-slate-50 border border-slate-200 p-8 rounded-xl text-center">
+                        <span class="text-4xl md:text-5xl font-serif text-slate-800 italic">
+                            ax<sup>2</sup> + bx + c = 0
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div class="bg-blue-50 p-3 rounded-lg text-blue-800 font-medium text-center">a = koefisien x<sup>2</sup> (a &ne; 0)</div>
+                        <div class="bg-blue-50 p-3 rounded-lg text-blue-800 font-medium text-center">b = koefisien x</div>
+                        <div class="bg-blue-50 p-3 rounded-lg text-blue-800 font-medium text-center">c = konstanta</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian Mencari Akar -->
+        <section id="akar" class="space-y-10">
+            <div class="text-center">
+                <span class="text-primary font-semibold text-sm tracking-wider uppercase">Metode Penyelesaian</span>
+                <h2 class="text-3xl font-bold text-slate-900 mt-2">3 Cara Mencari Akar-Akar</h2>
+            </div>
+
+            <div class="grid md:grid-cols-1 gap-8">
+                <!-- Cara 1: Memfaktorkan -->
+                <article class="group bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:border-emerald-400 transition-all duration-300">
+                    <div class="p-1 bg-emerald-400"></div>
+                    <div class="p-8">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-slate-800">1. Memfaktorkan</h3>
+                            <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded font-bold">DASAR</span>
+                        </div>
+                        <p class="text-slate-600 mb-6">Mencari dua angka yang jika dikali hasilnya <code class="bg-slate-100 px-1 rounded font-serif">ac</code> dan jika dijumlah hasilnya <code class="bg-slate-100 px-1 rounded font-serif">b</code>.</p>
+                        
+                        <div class="bg-slate-50 p-6 rounded-xl border border-slate-100">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs text-slate-500 uppercase tracking-wide font-bold mb-2">Contoh Soal</p>
+                                    <p class="font-serif text-xl text-slate-800 italic">x<sup>2</sup> + 5x + 6 = 0</p>
+                                </div>
+                                <button onclick="toggleAnswer('sol-faktur', this)" class="text-sm bg-emerald-50 text-emerald-600 px-4 py-2 rounded-lg font-semibold hover:bg-emerald-100 transition">
+                                    Lihat Jawaban
+                                </button>
+                            </div>
+                            
+                            <div id="sol-faktur" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-4">
+                                <p class="text-slate-700">Cari angka <span class="font-serif italic">p</span> dan <span class="font-serif italic">q</span>:</p>
+                                <div class="flex gap-4 flex-wrap">
+                                    <div class="bg-white border px-4 py-2 rounded shadow-sm text-center">
+                                        <div class="text-xs text-slate-400">Dikali</div>
+                                        <div class="font-bold text-slate-700">2 &times; 3 = 6</div>
+                                    </div>
+                                    <div class="bg-white border px-4 py-2 rounded shadow-sm text-center">
+                                        <div class="text-xs text-slate-400">Dijumlah</div>
+                                        <div class="font-bold text-slate-700">2 + 3 = 5</div>
+                                    </div>
+                                </div>
+                                <p>Faktornya: <span class="font-serif text-lg">(x + 2)(x + 3) = 0</span></p>
+                                <div class="p-3 bg-emerald-50 rounded-lg text-emerald-800 font-semibold border border-emerald-100 inline-block">
+                                    x = -2 <span class="mx-2 text-slate-400">atau</span> x = -3
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Cara 2: Kuadrat Sempurna -->
+                <article class="group bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:border-amber-400 transition-all duration-300">
+                    <div class="p-1 bg-amber-400"></div>
+                    <div class="p-8">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-slate-800">2. Melengkapkan Kuadrat Sempurna</h3>
+                            <span class="bg-amber-100 text-amber-700 text-xs px-2 py-1 rounded font-bold">ALJABAR</span>
+                        </div>
+                        <p class="text-slate-600 mb-6">Mengubah persamaan menjadi bentuk kuadrat sempurna <span class="font-serif italic">(x + p)<sup>2</sup> = q</span>.</p>
+                        
+                        <div class="bg-slate-50 p-6 rounded-xl border border-slate-100">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs text-slate-500 uppercase tracking-wide font-bold mb-2">Contoh Soal</p>
+                                    <p class="font-serif text-xl text-slate-800 italic">x<sup>2</sup> - 4x - 5 = 0</p>
+                                </div>
+                                <button onclick="toggleAnswer('sol-kuadrat', this)" class="text-sm bg-amber-50 text-amber-600 px-4 py-2 rounded-lg font-semibold hover:bg-amber-100 transition">
+                                    Lihat Jawaban
+                                </button>
+                            </div>
+                            
+                            <div id="sol-kuadrat" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-4 text-slate-700">
+                                <div class="space-y-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">1</span>
+                                        <span>Pindah konstanta: <span class="font-serif italic">x<sup>2</sup> - 4x = 5</span></span>
+                                    </div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">2</span>
+                                        <span>Tambahkan kedua ruas dengan</span>
+                                        <div class="math-container text-sm">
+                                            <span>(</span>
+                                            <div class="math-fraction">
+                                                <span class="numerator">b</span>
+                                                <span class="denominator">2</span>
+                                            </div>
+                                            <span>)<sup>2</sup></span>
+                                        </div>
+                                        <span>&rarr;</span>
+                                        <div class="math-container text-sm">
+                                            <span>(</span>
+                                            <div class="math-fraction">
+                                                <span class="numerator">-4</span>
+                                                <span class="denominator">2</span>
+                                            </div>
+                                            <span>)<sup>2</sup> = 4</span>
+                                        </div>
+                                    </div>
+                                    <div class="pl-8 bg-white p-2 rounded border border-slate-100">
+                                        <span class="font-serif italic">x<sup>2</sup> - 4x + 4 = 5 + 4</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">3</span>
+                                        <span>Faktorkan: <span class="font-serif italic">(x - 2)<sup>2</sup> = 9</span></span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">4</span>
+                                        <span>Hasil: <span class="font-serif italic">x - 2 = &plusmn;3</span></span>
+                                    </div>
+                                </div>
+                                <div class="p-3 bg-amber-50 rounded-lg text-amber-800 font-semibold border border-amber-100 mt-2">
+                                    x<sub>1</sub> = 5 &nbsp;&nbsp;|&nbsp;&nbsp; x<sub>2</sub> = -1
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Cara 3: Rumus ABC -->
+                <article class="group bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:border-purple-400 transition-all duration-300">
+                    <div class="p-1 bg-purple-400"></div>
+                    <div class="p-8">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-slate-800">3. Rumus ABC</h3>
+                            <span class="bg-purple-100 text-purple-700 text-xs px-2 py-1 rounded font-bold">UNIVERSAL</span>
+                        </div>
+                        <p class="text-slate-600 mb-6">Gunakan rumus ini jika angkanya sulit difaktorkan secara langsung.</p>
+                        
+                        <!-- Rumus Display -->
+                        <div class="flex justify-center my-6">
+                            <div class="bg-slate-50 px-8 py-4 rounded-xl border border-slate-200 shadow-inner">
+                                <div class="math-container text-purple-900 font-bold text-2xl">
+                                    <span class="variable">x</span><sub>1,2</sub> = 
+                                    <div class="math-fraction ml-3">
+                                        <span class="numerator">-b &plusmn; <span class="math-sqrt">&radic;<span style="text-decoration:overline">b<sup>2</sup> - 4ac</span></span></span>
+                                        <span class="denominator">2a</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-6 rounded-xl border border-slate-100">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs text-slate-500 uppercase tracking-wide font-bold mb-2">Contoh Soal</p>
+                                    <p class="font-serif text-xl text-slate-800 italic">2x<sup>2</sup> - 3x - 5 = 0</p>
+                                </div>
+                                <button onclick="toggleAnswer('sol-abc', this)" class="text-sm bg-purple-50 text-purple-600 px-4 py-2 rounded-lg font-semibold hover:bg-purple-100 transition">
+                                    Lihat Jawaban
+                                </button>
+                            </div>
+                            
+                            <!-- Pembahasan dengan Pecahan Asli -->
+                            <div id="sol-abc" class="hidden mt-6 pt-6 border-t border-slate-200 text-slate-700">
+                                <p class="mb-4 text-sm font-semibold text-slate-500">Diketahui: a = 2, b = -3, c = -5</p>
+                                
+                                <div class="overflow-x-auto space-y-4">
+                                    <!-- Step 1 -->
+                                    <div class="math-container">
+                                        <span class="variable mr-2">x</span> = 
+                                        <div class="math-fraction">
+                                            <span class="numerator">-(-3) &plusmn; <span class="math-sqrt">&radic;<span style="text-decoration:overline">(-3)<sup>2</sup> - 4(2)(-5)</span></span></span>
+                                            <span class="denominator">2(2)</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Step 2 -->
+                                    <div class="math-container">
+                                        <span class="variable mr-2">x</span> = 
+                                        <div class="math-fraction">
+                                            <span class="numerator">3 &plusmn; <span class="math-sqrt">&radic;<span style="text-decoration:overline">9 - (-40)</span></span></span>
+                                            <span class="denominator">4</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Step 3 -->
+                                    <div class="math-container">
+                                        <span class="variable mr-2">x</span> = 
+                                        <div class="math-fraction">
+                                            <span class="numerator">3 &plusmn; <span class="math-sqrt">&radic;<span style="text-decoration:overline">49</span></span></span>
+                                            <span class="denominator">4</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Step 4 -->
+                                    <div class="math-container">
+                                        <span class="variable mr-2">x</span> = 
+                                        <div class="math-fraction">
+                                            <span class="numerator">3 &plusmn; 7</span>
+                                            <span class="denominator">4</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                                    <div class="bg-white p-3 rounded border border-purple-100 shadow-sm">
+                                        <div class="math-container text-sm">
+                                            <span class="variable mr-2">x<sub>1</sub></span> = 
+                                            <div class="math-fraction">
+                                                <span class="numerator">3 + 7</span>
+                                                <span class="denominator">4</span>
+                                            </div>
+                                            = 
+                                            <div class="math-fraction">
+                                                <span class="numerator">10</span>
+                                                <span class="denominator">4</span>
+                                            </div>
+                                            = <span class="font-bold text-purple-700 ml-1">2.5</span>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white p-3 rounded border border-purple-100 shadow-sm">
+                                        <div class="math-container text-sm">
+                                            <span class="variable mr-2">x<sub>2</sub></span> = 
+                                            <div class="math-fraction">
+                                                <span class="numerator">3 - 7</span>
+                                                <span class="denominator">4</span>
+                                            </div>
+                                            = 
+                                            <div class="math-fraction">
+                                                <span class="numerator">-4</span>
+                                                <span class="denominator">4</span>
+                                            </div>
+                                            = <span class="font-bold text-purple-700 ml-1">-1</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Grafik dan Diskriminan -->
+        <section id="grafik" class="space-y-8">
+            <div class="bg-slate-900 text-white rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden">
+                <!-- Decorative Circle -->
+                <div class="absolute -top-20 -right-20 w-64 h-64 bg-blue-600 rounded-full blur-3xl opacity-20"></div>
+                <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-purple-600 rounded-full blur-3xl opacity-20"></div>
+
+                <div class="relative z-10 text-center mb-10">
+                    <h2 class="text-3xl font-bold mb-2">Analisis Grafik & Diskriminan</h2>
+                    <p class="text-slate-400">Bagaimana nilai <span class="italic font-serif">a</span> dan <span class="italic font-serif">D</span> mempengaruhi bentuk kurva?</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8 relative z-10">
+                    <!-- Sifat Koefisien a -->
+                    <div class="bg-white/5 p-6 rounded-2xl backdrop-blur-sm border border-white/10 hover:bg-white/10 transition">
+                        <h3 class="font-bold text-lg mb-4 text-blue-300 flex items-center gap-2">
+                            <span class="bg-blue-500/20 p-1.5 rounded text-xs">01</span>
+                            Koefisien a (Arah)
+                        </h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="text-center p-3 bg-black/20 rounded-lg">
+                                <svg viewBox="0 0 100 80" class="w-full h-16 stroke-blue-400 fill-none stroke-[3]">
+                                    <path d="M 10 10 Q 50 140 90 10" />
+                                </svg>
+                                <p class="text-sm font-bold mt-2">a > 0</p>
+                                <p class="text-[10px] text-slate-400 uppercase tracking-wide">Terbuka Keatas</p>
+                            </div>
+                            <div class="text-center p-3 bg-black/20 rounded-lg">
+                                <svg viewBox="0 0 100 80" class="w-full h-16 stroke-red-400 fill-none stroke-[3]">
+                                    <path d="M 10 70 Q 50 -60 90 70" />
+                                </svg>
+                                <p class="text-sm font-bold mt-2">a < 0</p>
+                                <p class="text-[10px] text-slate-400 uppercase tracking-wide">Terbuka Kebawah</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sifat Diskriminan -->
+                    <div class="bg-white/5 p-6 rounded-2xl backdrop-blur-sm border border-white/10 hover:bg-white/10 transition">
+                        <h3 class="font-bold text-lg mb-2 text-purple-300 flex items-center gap-2">
+                            <span class="bg-purple-500/20 p-1.5 rounded text-xs">02</span>
+                            Diskriminan (D)
+                        </h3>
+                        <div class="math-container text-white/80 bg-black/30 px-3 py-2 rounded-lg mb-4 text-sm justify-center">
+                            D = b<sup>2</sup> - 4ac
+                        </div>
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex items-start bg-black/20 p-2 rounded border border-white/5">
+                                <div class="w-2 h-2 rounded-full bg-green-400 mt-1.5 mr-3 shadow-[0_0_10px_rgba(74,222,128,0.5)]"></div>
+                                <div>
+                                    <strong class="text-green-300">D > 0 (Positif)</strong>
+                                    <p class="text-slate-400 text-xs">Memotong sumbu X di 2 titik.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start bg-black/20 p-2 rounded border border-white/5">
+                                <div class="w-2 h-2 rounded-full bg-yellow-400 mt-1.5 mr-3 shadow-[0_0_10px_rgba(250,204,21,0.5)]"></div>
+                                <div>
+                                    <strong class="text-yellow-300">D = 0 (Nol)</strong>
+                                    <p class="text-slate-400 text-xs">Menyinggung sumbu X (1 titik).</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start bg-black/20 p-2 rounded border border-white/5">
+                                <div class="w-2 h-2 rounded-full bg-red-400 mt-1.5 mr-3 shadow-[0_0_10px_rgba(248,113,113,0.5)]"></div>
+                                <div>
+                                    <strong class="text-red-300">D < 0 (Negatif)</strong>
+                                    <p class="text-slate-400 text-xs">Melayang (Tidak kena sumbu X).</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Latihan Soal HOTS -->
+        <section id="latihan" class="space-y-6">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-slate-900 text-white p-1 text-center text-xs font-bold tracking-[0.2em] uppercase">Tantangan Berpikir Kritis</div>
+                <div class="p-8 md:p-10">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="md:w-2/3">
+                            <h3 class="text-2xl font-bold text-slate-800 mb-2">Kasus: Lintasan Roket Air</h3>
+                            <p class="text-slate-600 mb-6 leading-relaxed">
+                                Sebuah roket air diluncurkan ke atas. Tinggi roket (<span class="italic font-serif">h</span>) dalam meter setelah <span class="italic font-serif">t</span> detik dirumuskan dengan fungsi:
+                            </p>
+                            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r mb-6">
+                                <span class="font-serif text-xl font-bold text-blue-900">h(t) = -5t<sup>2</sup> + 30t</span>
+                            </div>
+                            <div class="space-y-2">
+                                <p class="font-bold text-slate-800 text-sm uppercase text-slate-400">Pertanyaan:</p>
+                                <ul class="list-disc pl-5 space-y-2 text-slate-700">
+                                    <li>Berapa waktu yang dibutuhkan untuk mencapai puncak?</li>
+                                    <li>Berapa tinggi maksimum roket?</li>
+                                    <li>Kapan roket jatuh ke tanah?</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="md:w-1/3 flex flex-col justify-center items-center bg-slate-50 rounded-xl p-6 border border-slate-100">
+                            <!-- Simple Illustration -->
+                            <svg viewBox="0 0 100 100" class="w-full h-40 overflow-visible">
+                                <path d="M 0 100 Q 50 -50 100 100" stroke="#cbd5e1" stroke-width="2" fill="none" stroke-dasharray="5,5"/>
+                                <circle cx="50" cy="25" r="4" fill="#ef4444" class="animate-bounce"/>
+                                <text x="50" y="15" text-anchor="middle" font-size="8" fill="#64748b">Puncak Maksimum</text>
+                            </svg>
+                            <button onclick="toggleAnswer('sol-hots', this)" class="w-full mt-4 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 px-4 rounded-lg transition shadow-lg shadow-slate-300/50">
+                                Buka Pembahasan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Pembahasan HOTS -->
+                    <div id="sol-hots" class="hidden mt-8 bg-slate-50 rounded-xl p-6 md:p-8 border border-slate-200">
+                        <h4 class="font-bold text-primary mb-6 text-lg border-b border-slate-200 pb-2">Analisis Jawaban</h4>
+                        
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <!-- Jawaban 1 & 2 -->
+                            <div>
+                                <h5 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                    <span class="bg-blue-100 text-blue-700 w-6 h-6 rounded flex items-center justify-center text-xs">1</span>
+                                    Titik Puncak
+                                </h5>
+                                <div class="text-sm text-slate-600 space-y-3">
+                                    <p>Diketahui: <span class="font-mono bg-white px-1">a = -5</span>, <span class="font-mono bg-white px-1">b = 30</span></p>
+                                    
+                                    <div>
+                                        <p class="font-semibold text-slate-700">Waktu (Sumbu Simetri):</p>
+                                        <div class="math-container mt-1">
+                                            t = 
+                                            <div class="math-fraction">
+                                                <span class="numerator">-b</span>
+                                                <span class="denominator">2a</span>
+                                            </div>
+                                            = 
+                                            <div class="math-fraction">
+                                                <span class="numerator">-30</span>
+                                                <span class="denominator">2(-5)</span>
+                                            </div>
+                                            = <span class="font-bold text-blue-700 ml-2">3 detik</span>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <p class="font-semibold text-slate-700">Tinggi Maksimum:</p>
+                                        <p>Substitusi t = 3:</p>
+                                        <p class="font-serif bg-white p-2 border rounded mt-1">
+                                            h(3) = -5(3)<sup>2</sup> + 30(3)<br>
+                                            = -5(9) + 90<br>
+                                            = -45 + 90 = <span class="font-bold text-blue-700">45 meter</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Jawaban 3 -->
+                            <div>
+                                <h5 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                    <span class="bg-blue-100 text-blue-700 w-6 h-6 rounded flex items-center justify-center text-xs">2</span>
+                                    Waktu Jatuh
+                                </h5>
+                                <div class="text-sm text-slate-600 space-y-3">
+                                    <p>Syarat jatuh: <span class="font-serif italic">h(t) = 0</span></p>
+                                    <div class="bg-white p-3 rounded border border-slate-200">
+                                        <p class="font-serif italic text-center mb-2">-5t<sup>2</sup> + 30t = 0</p>
+                                        <p class="text-xs text-center text-slate-400 mb-2">Faktorkan -5t</p>
+                                        <p class="font-serif italic text-center font-bold text-slate-800">-5t (t - 6) = 0</p>
+                                    </div>
+                                    <p>Maka pembuat nolnya:</p>
+                                    <ul class="list-disc pl-5">
+                                        <li>-5t = 0 &rarr; <strong>t = 0</strong> (Awal peluncuran)</li>
+                                        <li>t - 6 = 0 &rarr; <strong class="text-blue-700">t = 6 detik</strong> (Saat jatuh)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-8 mt-12">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <p class="font-bold text-slate-800 text-lg mb-1">Modul Matematika Interaktif</p>
+            <p class="text-slate-500 text-sm">SMA Kelas 10 • Persamaan Kuadrat</p>
+        </div>
+    </footer>
+
+    <script>
+        // Toggle Mobile Menu
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                menu.classList.add('hidden');
+            });
+        });
+
+        // Toggle Jawaban
+        function toggleAnswer(id, button) {
+            const element = document.getElementById(id);
+            if (element.classList.contains('hidden')) {
+                element.classList.remove('hidden');
+                element.classList.add('animate-fade-in'); // Add animation class if you have one or simple opacity logic
+                button.innerText = "Tutup Pembahasan";
+                button.classList.add('bg-red-50', 'text-red-600', 'hover:bg-red-100');
+                button.classList.remove('bg-emerald-50', 'text-emerald-600', 'bg-amber-50', 'text-amber-600', 'bg-purple-50', 'text-purple-600', 'bg-slate-800', 'text-white');
+            } else {
+                element.classList.add('hidden');
+                button.innerText = "Lihat Jawaban";
+                // Reset button style (simplified reset)
+                button.className = "text-sm px-4 py-2 rounded-lg font-semibold transition " + 
+                                   (id.includes('faktur') ? "bg-emerald-50 text-emerald-600 hover:bg-emerald-100" : 
+                                   id.includes('kuadrat') ? "bg-amber-50 text-amber-600 hover:bg-amber-100" :
+                                   id.includes('abc') ? "bg-purple-50 text-purple-600 hover:bg-purple-100" :
+                                   "w-full mt-4 bg-slate-800 hover:bg-slate-700 text-white shadow-lg");
+            }
+        }
+    </script>
+</body>
+</html>
